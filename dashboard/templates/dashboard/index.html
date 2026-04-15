@@ -1,0 +1,158 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Home – School Dropout Analysis System{% endblock %}
+{% block meta_desc %}Explore school dropout trends and educational inequality across India. Interactive EDA dashboard aligned with SDG 4.{% endblock %}
+{% block page_title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<div class="hero-section fade-in-up">
+  <div class="hero-glow"></div>
+  <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);border-radius:20px;padding:6px 16px;font-size:12px;color:var(--primary);margin-bottom:20px;">
+    <i class="bi bi-star-fill"></i> Aligned with SDG 4 – Quality Education
+  </div>
+  <h1 class="hero-title">School Dropout &amp;<br>Educational Inequality<br>Analysis System</h1>
+  <p class="hero-subtitle">
+    A comprehensive data-driven platform examining school dropout trends across India.
+    Explore EDA insights, correlation studies, and interactive visualizations to understand
+    the root causes of educational inequality.
+  </p>
+  <div class="hero-cta-group">
+    <a href="{% url 'dashboard' %}" class="btn-primary">
+      <i class="bi bi-grid-fill"></i> Open Dashboard
+    </a>
+    <a href="{% url 'reports' %}" class="btn-outline">
+      <i class="bi bi-file-earmark-bar-graph"></i> View Reports
+    </a>
+  </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="stats-row fade-in-up-1">
+  <div class="stat-item">
+    <div class="stat-num">30</div>
+    <div class="stat-label">States &amp; UTs Covered</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">9</div>
+    <div class="stat-label">Years of Data (2015–2023)</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">4</div>
+    <div class="stat-label">Education Levels</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">10+</div>
+    <div class="stat-label">Interactive Charts</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">1</div>
+    <div class="stat-label">SDG Goal Addressed</div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- Feature Navigation Cards -->
+<div class="page-header fade-in-up-2">
+  <h1>Explore the System</h1>
+  <p>Navigate to any module to begin your analysis</p>
+</div>
+
+<div class="feature-grid fade-in-up-2">
+
+  <a href="{% url 'dashboard' %}" class="feature-card">
+    <span class="feature-icon">📊</span>
+    <div class="feature-title">Main Dashboard</div>
+    <div class="feature-desc">
+      Comprehensive overview with KPI cards, national dropout rates by education level,
+      top-risk states, and year-wise gender trend lines.
+    </div>
+  </a>
+
+  <a href="{% url 'region_analysis' %}" class="feature-card">
+    <span class="feature-icon">🗺️</span>
+    <div class="feature-title">Region Analysis</div>
+    <div class="feature-desc">
+      State and district-level breakdown. Filter by year to identify high-risk regions
+      and understand geographic patterns in dropout rates.
+    </div>
+  </a>
+
+  <a href="{% url 'gender_analysis' %}" class="feature-card">
+    <span class="feature-icon">⚤</span>
+    <div class="feature-title">Gender Analysis</div>
+    <div class="feature-desc">
+      Examine gender-based disparities across states, education levels, and years.
+      Track the gender gap trend from 2015 to 2023.
+    </div>
+  </a>
+
+  <a href="{% url 'infrastructure' %}" class="feature-card">
+    <span class="feature-icon">🏫</span>
+    <div class="feature-title">Infrastructure Impact</div>
+    <div class="feature-desc">
+      Correlation analysis between school infrastructure (toilets, electricity, water)
+      and dropout rates. Includes a full correlation matrix heatmap.
+    </div>
+  </a>
+
+  <a href="{% url 'trends' %}" class="feature-card">
+    <span class="feature-icon">📈</span>
+    <div class="feature-title">Year-wise Trends</div>
+    <div class="feature-desc">
+      Multi-year trend analysis filterable by state and education level.
+      Compares urban vs. rural progression from 2015 to 2023.
+    </div>
+  </a>
+
+  <a href="{% url 'reports' %}" class="feature-card">
+    <span class="feature-icon">📋</span>
+    <div class="feature-title">Reports &amp; Insights</div>
+    <div class="feature-desc">
+      Auto-generated analytical insights, summary statistics, high-risk region tables,
+      and key findings to support educational policy decisions.
+    </div>
+  </a>
+
+</div>
+
+<hr class="section-divider">
+
+<!-- About Section -->
+<div class="chart-card fade-in-up-3" style="margin-top: 8px;">
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+    <div>
+      <h3 style="font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; margin-bottom:12px; color:var(--text-primary);">
+        About This Project
+      </h3>
+      <p style="font-size:14px; color:var(--text-secondary); line-height:1.8; margin-bottom:12px;">
+        School dropout is a major challenge affecting millions of children across India,
+        particularly in rural and economically weaker sections. This system provides
+        data-driven insights to understand and address educational inequality.
+      </p>
+      <p style="font-size:14px; color:var(--text-secondary); line-height:1.8;">
+        Built using <strong style="color:var(--text-primary);">Python, Django, MongoDB, Pandas, NumPy,</strong>
+        and <strong style="color:var(--text-primary);">Plotly</strong> — fully aligned with
+        India's UDISE+ data structure.
+      </p>
+    </div>
+    <div>
+      <h3 style="font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; margin-bottom:12px; color:var(--text-primary);">
+        Key Objectives
+      </h3>
+      <ul style="font-size:14px; color:var(--text-secondary); line-height:2; list-style:none; padding:0;">
+        <li><i class="bi bi-check-circle-fill" style="color:var(--primary); margin-right:8px;"></i>Analyze dropout rates across regions &amp; levels</li>
+        <li><i class="bi bi-check-circle-fill" style="color:var(--primary); margin-right:8px;"></i>Identify gender-based inequalities</li>
+        <li><i class="bi bi-check-circle-fill" style="color:var(--primary); margin-right:8px;"></i>Correlate infrastructure with dropout rates</li>
+        <li><i class="bi bi-check-circle-fill" style="color:var(--primary); margin-right:8px;"></i>Detect high-risk districts</li>
+        <li><i class="bi bi-check-circle-fill" style="color:var(--primary); margin-right:8px;"></i>Track year-wise improvement trends</li>
+        <li><i class="bi bi-check-circle-fill" style="color:var(--primary); margin-right:8px;"></i>Support evidence-based policy decisions</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

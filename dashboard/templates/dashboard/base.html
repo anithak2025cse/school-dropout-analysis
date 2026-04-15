@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}School Dropout Analysis – India{% endblock %}</title>
+  <meta name="description" content="{% block meta_desc %}Interactive dashboard for analyzing school dropout trends and educational inequality across India.{% endblock %}">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Plotly -->
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ───────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-title">School Dropout &amp;<br>Inequality Analysis</div>
+      <div class="brand-sub">India • UDISE+ Data</div>
+      <div class="sdg-badge">🌐 SDG 4 – Quality Education</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Navigation</div>
+
+      <a href="{% url 'home' %}" class="nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+        <span class="nav-icon"><i class="bi bi-house-fill"></i></span>
+        Home
+      </a>
+
+      <a href="{% url 'dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <span class="nav-icon"><i class="bi bi-grid-fill"></i></span>
+        Dashboard
+      </a>
+
+      <div class="nav-section-label">Analysis</div>
+
+      <a href="{% url 'region_analysis' %}" class="nav-item {% if request.resolver_match.url_name == 'region_analysis' %}active{% endif %}">
+        <span class="nav-icon"><i class="bi bi-geo-alt-fill"></i></span>
+        Region Analysis
+      </a>
+
+      <a href="{% url 'gender_analysis' %}" class="nav-item {% if request.resolver_match.url_name == 'gender_analysis' %}active{% endif %}">
+        <span class="nav-icon"><i class="bi bi-gender-ambiguous"></i></span>
+        Gender Analysis
+      </a>
+
+      <a href="{% url 'infrastructure' %}" class="nav-item {% if request.resolver_match.url_name == 'infrastructure' %}active{% endif %}">
+        <span class="nav-icon"><i class="bi bi-building-fill"></i></span>
+        Infrastructure
+      </a>
+
+      <a href="{% url 'trends' %}" class="nav-item {% if request.resolver_match.url_name == 'trends' %}active{% endif %}">
+        <span class="nav-icon"><i class="bi bi-graph-up-arrow"></i></span>
+        Trends
+      </a>
+
+      <div class="nav-section-label">Reports</div>
+
+      <a href="{% url 'reports' %}" class="nav-item {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+        <span class="nav-icon"><i class="bi bi-file-earmark-bar-graph-fill"></i></span>
+        Reports &amp; Insights
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div style="color: var(--text-muted); font-size:11px; line-height:1.6;">
+        <i class="bi bi-database-fill" style="color:var(--primary);"></i>
+        Powered by UDISE+ Synthetic Data<br>
+        <span style="color:var(--accent-green);">●</span> MongoDB Connected
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ──────────────────────────── -->
+  <div class="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-title">{% block page_title %}School Dropout Analysis System{% endblock %}</div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-size:12px; color:var(--text-muted);">
+          <i class="bi bi-calendar3"></i> 2015 – 2023
+        </span>
+        <span class="topbar-badge">India</span>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+
+  </div>
+</div>
+
+<!-- ── Global JS ─────────────────────────────────── -->
+<script>
+  // Render a Plotly chart from JSON data embedded in a <script type="application/json"> tag
+  function renderPlotly(divId, jsonId) {
+    const el = document.getElementById(jsonId);
+    if (!el) return;
+    try {
+      const data = JSON.parse(el.textContent);
+      Plotly.newPlot(divId, data.data, data.layout, {
+        responsive: true,
+        displayModeBar: true,
+        modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+        displaylogo: false,
+        toImageButtonOptions: { format: 'png', filename: divId }
+      });
+    } catch(e) { console.error('Chart error:', divId, e); }
+  }
+
+  // Animate counter numbers on scroll
+  function animateCounters() {
+    document.querySelectorAll('[data-counter]').forEach(el => {
+      const target = parseFloat(el.dataset.counter);
+      const isInt = Number.isInteger(target);
+      let current = 0;
+      const step = target / 60;
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = isInt ? Math.floor(current).toLocaleString()
+                               : current.toFixed(2);
+        if (current >= target) clearInterval(timer);
+      }, 16);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    animateCounters();
+    // Highlight active sidebar item
+    document.querySelectorAll('.nav-item').forEach(item => {
+      if (item.href === window.location.href) item.classList.add('active');
+    });
+  });
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

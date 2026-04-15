@@ -1,0 +1,126 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Dashboard – School Dropout Analysis{% endblock %}
+{% block page_title %}📊 Main Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="page-header fade-in-up">
+  <h1>National Overview Dashboard</h1>
+  <p>Aggregate dropout statistics across all states and education levels (2015–2023)</p>
+</div>
+
+<!-- KPI Cards -->
+<div class="kpi-grid fade-in-up-1">
+
+  <div class="kpi-card" style="--kpi-color: linear-gradient(90deg, var(--primary), var(--secondary));">
+    <span class="kpi-icon">📉</span>
+    <div class="kpi-value">
+      <span data-counter="{{ kpi.avg_dropout }}">{{ kpi.avg_dropout }}</span>
+      <span>%</span>
+    </div>
+    <div class="kpi-label">National Avg. Dropout Rate</div>
+    <div class="kpi-trend"><i class="bi bi-arrow-down-circle-fill"></i> Improving since 2015</div>
+  </div>
+
+  <div class="kpi-card" style="--kpi-color: linear-gradient(90deg, #3b82f6, #06b6d4);">
+    <span class="kpi-icon">👦</span>
+    <div class="kpi-value">
+      <span data-counter="{{ kpi.avg_boys }}">{{ kpi.avg_boys }}</span>
+      <span>%</span>
+    </div>
+    <div class="kpi-label">Boys Dropout Rate</div>
+    <div class="kpi-trend"><i class="bi bi-person-fill"></i> All levels average</div>
+  </div>
+
+  <div class="kpi-card" style="--kpi-color: linear-gradient(90deg, var(--accent-pink), #a855f7);">
+    <span class="kpi-icon">👧</span>
+    <div class="kpi-value">
+      <span data-counter="{{ kpi.avg_girls }}">{{ kpi.avg_girls }}</span>
+      <span>%</span>
+    </div>
+    <div class="kpi-label">Girls Dropout Rate</div>
+    <div class="kpi-trend down"><i class="bi bi-arrow-up-circle-fill"></i> Higher than boys</div>
+  </div>
+
+  <div class="kpi-card" style="--kpi-color: linear-gradient(90deg, var(--accent-yellow), #f97316);">
+    <span class="kpi-icon">⚤</span>
+    <div class="kpi-value">
+      <span data-counter="{{ kpi.gender_gap }}">{{ kpi.gender_gap }}</span>
+      <span>%</span>
+    </div>
+    <div class="kpi-label">Gender Gap</div>
+    <div class="kpi-trend down"><i class="bi bi-exclamation-triangle-fill"></i> Girls – Boys</div>
+  </div>
+
+  <div class="kpi-card" style="--kpi-color: linear-gradient(90deg, var(--accent-green), #0891b2);">
+    <span class="kpi-icon">🎒</span>
+    <div class="kpi-value" style="font-size:22px;">{{ kpi.total_enrollment }}</div>
+    <div class="kpi-label">Total Enrollment Records</div>
+    <div class="kpi-trend"><i class="bi bi-people-fill"></i> Sum across all years</div>
+  </div>
+
+  <div class="kpi-card" style="--kpi-color: linear-gradient(90deg, #8b5cf6, #c026d3);">
+    <span class="kpi-icon">🏫</span>
+    <div class="kpi-value" style="font-size:22px;">{{ kpi.total_schools }}</div>
+    <div class="kpi-label">Total Schools</div>
+    <div class="kpi-trend"><i class="bi bi-building-fill"></i> Across all districts</div>
+  </div>
+
+</div>
+
+<!-- Charts Row 1 -->
+<div class="chart-grid chart-grid-2 fade-in-up-2">
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-bar-chart-fill" style="color:var(--primary);"></i> Dropout by Education Level</span>
+      <span class="chart-card-badge">Boys vs Girls</span>
+    </div>
+    <div class="chart-container" id="chart-level"></div>
+    <script type="application/json" id="chart-level-data">{{ chart_level|safe }}</script>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-geo-alt-fill" style="color:var(--accent-red);"></i> Top States by Dropout Rate</span>
+      <span class="chart-card-badge">State-wise</span>
+    </div>
+    <div class="chart-container" id="chart-states"></div>
+    <script type="application/json" id="chart-states-data">{{ chart_states|safe }}</script>
+  </div>
+
+</div>
+
+<!-- Charts Row 2 -->
+<div class="chart-grid chart-grid-2 fade-in-up-3">
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-gender-ambiguous" style="color:var(--accent-pink);"></i> Gender Dropout Trend</span>
+      <span class="chart-card-badge">2015–2023</span>
+    </div>
+    <div class="chart-container" id="chart-gender-trend"></div>
+    <script type="application/json" id="chart-gender-trend-data">{{ chart_gender_trend|safe }}</script>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-graph-up-arrow" style="color:var(--accent-green);"></i> National Dropout Trend</span>
+      <span class="chart-card-badge">Year-wise</span>
+    </div>
+    <div class="chart-container" id="chart-year-trend"></div>
+    <script type="application/json" id="chart-year-trend-data">{{ chart_year_trend|safe }}</script>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  renderPlotly('chart-level', 'chart-level-data');
+  renderPlotly('chart-states', 'chart-states-data');
+  renderPlotly('chart-gender-trend', 'chart-gender-trend-data');
+  renderPlotly('chart-year-trend', 'chart-year-trend-data');
+</script>
+{% endblock %}

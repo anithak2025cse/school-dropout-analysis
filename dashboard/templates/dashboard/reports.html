@@ -1,0 +1,163 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Reports & Insights – School Dropout{% endblock %}
+{% block page_title %}📋 Reports & Insights{% endblock %}
+
+{% block content %}
+
+<div class="page-header fade-in-up">
+  <h1>Analytical Reports &amp; Insights</h1>
+  <p>Auto-generated findings from EDA — key patterns, high-risk alerts, and policy recommendations</p>
+</div>
+
+<!-- Key Metrics Summary -->
+<div class="kpi-grid fade-in-up-1">
+  <div class="kpi-card" style="--kpi-color:linear-gradient(90deg,var(--primary),var(--secondary));">
+    <span class="kpi-icon">📉</span>
+    <div class="kpi-value">{{ kpi.avg_dropout }}<span>%</span></div>
+    <div class="kpi-label">National Avg Dropout</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:linear-gradient(90deg,var(--accent-pink),#a855f7);">
+    <span class="kpi-icon">⚤</span>
+    <div class="kpi-value">{{ kpi.gender_gap }}<span>%</span></div>
+    <div class="kpi-label">Gender Gap</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:linear-gradient(90deg,var(--accent-red),#f97316);">
+    <span class="kpi-icon">🔴</span>
+    <div class="kpi-value" style="font-size:18px;">
+      {% if high_risk %}{{ high_risk.0.district }}{% endif %}
+    </div>
+    <div class="kpi-label">Highest Risk District</div>
+    {% if high_risk %}<div class="kpi-trend down">{{ high_risk.0.avg_dropout }}% dropout</div>{% endif %}
+  </div>
+  <div class="kpi-card" style="--kpi-color:linear-gradient(90deg,var(--accent-green),#0891b2);">
+    <span class="kpi-icon">📈</span>
+    <div class="kpi-value">2015–2023</div>
+    <div class="kpi-label">Analysis Period</div>
+    <div class="kpi-trend"><i class="bi bi-calendar3"></i> 9 Years of Data</div>
+  </div>
+</div>
+
+<!-- Key Findings -->
+<div class="page-header fade-in-up-2" style="margin-top:8px;">
+  <h1>🔍 Key Findings</h1>
+  <p>Evidence-based insights derived from exploratory data analysis</p>
+</div>
+
+<div class="fade-in-up-2">
+  {% for insight in insights %}
+  <div class="insight-card">{{ insight }}</div>
+  {% endfor %}
+</div>
+
+<hr class="section-divider">
+
+<!-- Charts Section -->
+<div class="chart-grid chart-grid-2 fade-in-up-3">
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-graph-up-arrow" style="color:var(--primary);"></i> National Trend 2015–2023</span>
+      <span class="chart-card-badge">Overview</span>
+    </div>
+    <div class="chart-container" id="chart-year-trend"></div>
+    <script type="application/json" id="chart-year-trend-data">{{ chart_year_trend|safe }}</script>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-bar-chart-fill" style="color:var(--secondary);"></i> Dropout by Education Level</span>
+      <span class="chart-card-badge">All India</span>
+    </div>
+    <div class="chart-container" id="chart-level"></div>
+    <script type="application/json" id="chart-level-data">{{ chart_level|safe }}</script>
+  </div>
+
+</div>
+
+<hr class="section-divider">
+
+<!-- High Risk Table -->
+<div class="page-header fade-in-up-3">
+  <h1>🔴 High-Risk Regions</h1>
+  <p>Districts requiring urgent policy intervention</p>
+</div>
+
+<div class="data-table-wrap fade-in-up-3 mb-24">
+  <div class="data-table-header">
+    <i class="bi bi-exclamation-triangle-fill" style="color:var(--accent-red);"></i>
+    <h3>Top 10 High-Risk Districts</h3>
+  </div>
+  <table class="styled-table">
+    <thead>
+      <tr><th>#</th><th>District</th><th>State</th><th>Avg Dropout %</th><th>Poverty Index</th><th>Risk Level</th></tr>
+    </thead>
+    <tbody>
+      {% for row in high_risk %}
+      <tr>
+        <td style="color:var(--text-muted);">{{ forloop.counter }}</td>
+        <td><strong style="color:var(--text-primary);">{{ row.district }}</strong></td>
+        <td>{{ row.state }}</td>
+        <td style="color:var(--accent-red); font-weight:700;">{{ row.avg_dropout }}%</td>
+        <td>{{ row.avg_poverty }}</td>
+        <td>
+          {% if row.avg_dropout > 30 %}<span class="risk-badge risk-high">Critical</span>
+          {% elif row.avg_dropout > 20 %}<span class="risk-badge risk-medium">High</span>
+          {% else %}<span class="risk-badge risk-low">Moderate</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Gender Gap Table -->
+<div class="page-header fade-in-up-3">
+  <h1>⚤ Gender Gap Summary</h1>
+  <p>States with worst gender-based disparities</p>
+</div>
+
+<div class="data-table-wrap fade-in-up-3 mb-24">
+  <div class="data-table-header">
+    <i class="bi bi-gender-ambiguous" style="color:var(--accent-pink);"></i>
+    <h3>Top 5 States by Gender Gap</h3>
+  </div>
+  <table class="styled-table">
+    <thead>
+      <tr><th>State</th><th>Boys Dropout %</th><th>Girls Dropout %</th><th>Gap</th></tr>
+    </thead>
+    <tbody>
+      {% for row in gender_gap_top5 %}
+      <tr>
+        <td><strong style="color:var(--text-primary);">{{ row.state }}</strong></td>
+        <td style="color:#3b82f6; font-weight:600;">{{ row.avg_boys }}%</td>
+        <td style="color:var(--accent-pink); font-weight:600;">{{ row.avg_girls }}%</td>
+        <td style="color:var(--accent-yellow); font-weight:700;">+{{ row.gap }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Policy Recommendations -->
+<div class="chart-card fade-in-up-3">
+  <div class="chart-card-header">
+    <span class="chart-card-title"><i class="bi bi-lightbulb-fill" style="color:var(--accent-yellow);"></i> Policy Recommendations</span>
+    <span class="chart-card-badge">SDG 4 Aligned</span>
+  </div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:8px;">
+    {% for rec in recommendations %}
+    <div style="background:rgba(0,212,255,0.05); border:1px solid rgba(0,212,255,0.1); border-radius:10px; padding:14px 16px; font-size:13px; color:var(--text-secondary); line-height:1.7;">
+      <i class="bi bi-check2-circle" style="color:var(--primary); margin-right:6px;"></i>{{ rec }}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  renderPlotly('chart-year-trend', 'chart-year-trend-data');
+  renderPlotly('chart-level', 'chart-level-data');
+</script>
+{% endblock %}

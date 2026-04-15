@@ -1,0 +1,127 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Gender Analysis – School Dropout{% endblock %}
+{% block page_title %}⚤ Gender Analysis{% endblock %}
+
+{% block content %}
+
+<div class="page-header fade-in-up">
+  <h1>Gender-based Dropout Analysis</h1>
+  <p>Examining disparities between boys and girls across states, levels, and urban/rural areas</p>
+</div>
+
+<!-- Summary stat banner -->
+<div class="chart-grid fade-in-up-1" style="grid-template-columns: repeat(3,1fr); margin-bottom:24px;">
+  <div class="kpi-card" style="--kpi-color: linear-gradient(90deg,#3b82f6,#06b6d4);">
+    <span class="kpi-icon">👦</span>
+    <div class="kpi-value">
+      {% if gender_state_table %}
+        {{ gender_state_table.0.avg_boys }}<span>%</span>
+      {% endif %}
+    </div>
+    <div class="kpi-label">Boys Avg (Top-gap States)</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color: linear-gradient(90deg,var(--accent-pink),#a855f7);">
+    <span class="kpi-icon">👧</span>
+    <div class="kpi-value">
+      {% if gender_state_table %}
+        {{ gender_state_table.0.avg_girls }}<span>%</span>
+      {% endif %}
+    </div>
+    <div class="kpi-label">Girls Avg (Top-gap States)</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color: linear-gradient(90deg,var(--accent-yellow),#f97316);">
+    <span class="kpi-icon">📐</span>
+    <div class="kpi-value">
+      {% if gender_state_table %}
+        {{ gender_state_table.0.gap }}<span>%</span>
+      {% endif %}
+    </div>
+    <div class="kpi-label">Largest Gender Gap</div>
+    {% if gender_state_table %}
+    <div class="kpi-trend down"><i class="bi bi-geo-alt-fill"></i> {{ gender_state_table.0.state }}</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Gender Bar Chart (State-wise) -->
+<div class="chart-card mb-24 fade-in-up-2">
+  <div class="chart-card-header">
+    <span class="chart-card-title"><i class="bi bi-bar-chart-fill" style="color:var(--primary);"></i> Boys vs Girls Dropout by State (Top 15)</span>
+    <span class="chart-card-badge">Gender Comparison</span>
+  </div>
+  <div class="chart-container-lg" id="chart-gender-bar"></div>
+  <script type="application/json" id="chart-gender-bar-data">{{ chart_gender_bar|safe }}</script>
+</div>
+
+<!-- Row: Trend + Urban/Rural -->
+<div class="chart-grid chart-grid-2 fade-in-up-3">
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-graph-up-arrow" style="color:var(--accent-pink);"></i> Gender Trend 2015–2023</span>
+      <span class="chart-card-badge">With Gap Line</span>
+    </div>
+    <div class="chart-container" id="chart-gender-trend"></div>
+    <script type="application/json" id="chart-gender-trend-data">{{ chart_gender_trend|safe }}</script>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-house-fill" style="color:var(--accent-yellow);"></i> Urban vs Rural Gender Gap</span>
+      <span class="chart-card-badge">Comparison</span>
+    </div>
+    <div class="chart-container" id="chart-urban-rural"></div>
+    <script type="application/json" id="chart-urban-rural-data">{{ chart_urban_rural|safe }}</script>
+  </div>
+
+</div>
+
+<!-- State-wise Gender Table -->
+<div class="data-table-wrap fade-in-up-3" style="margin-top:8px;">
+  <div class="data-table-header">
+    <i class="bi bi-table" style="color:var(--primary);"></i>
+    <h3>Top 10 States by Gender Gap</h3>
+  </div>
+  <table class="styled-table">
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>State</th>
+        <th>Boys Dropout %</th>
+        <th>Girls Dropout %</th>
+        <th>Gender Gap</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in gender_state_table %}
+      <tr>
+        <td style="color:var(--text-muted);">{{ forloop.counter }}</td>
+        <td><strong style="color:var(--text-primary);">{{ row.state }}</strong></td>
+        <td style="color:#3b82f6; font-weight:600;">{{ row.avg_boys }}%</td>
+        <td style="color:var(--accent-pink); font-weight:600;">{{ row.avg_girls }}%</td>
+        <td style="color:var(--accent-yellow); font-weight:700;">+{{ row.gap }}%</td>
+        <td>
+          {% if row.gap > 5 %}
+            <span class="risk-badge risk-high">Critical</span>
+          {% elif row.gap > 3 %}
+            <span class="risk-badge risk-medium">Concerning</span>
+          {% else %}
+            <span class="risk-badge risk-low">Moderate</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  renderPlotly('chart-gender-bar', 'chart-gender-bar-data');
+  renderPlotly('chart-gender-trend', 'chart-gender-trend-data');
+  renderPlotly('chart-urban-rural', 'chart-urban-rural-data');
+</script>
+{% endblock %}

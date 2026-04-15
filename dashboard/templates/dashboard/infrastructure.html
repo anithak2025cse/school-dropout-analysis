@@ -1,0 +1,94 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Infrastructure Analysis – School Dropout{% endblock %}
+{% block page_title %}🏫 Infrastructure Impact{% endblock %}
+
+{% block content %}
+
+<div class="page-header fade-in-up">
+  <h1>Infrastructure vs Dropout Correlation</h1>
+  <p>Analyzing how school facilities affect dropout rates — scatter plots, bar charts, and correlation matrix</p>
+</div>
+
+<!-- Info Banner -->
+<div class="chart-card mb-24 fade-in-up-1" style="border-left:3px solid var(--primary); padding:16px 20px;">
+  <div style="display:flex; align-items:center; gap:12px;">
+    <span style="font-size:28px;">💡</span>
+    <div>
+      <div style="font-size:14px; font-weight:600; color:var(--text-primary); margin-bottom:4px;">How to Read These Charts</div>
+      <div style="font-size:13px; color:var(--text-secondary); line-height:1.7;">
+        Each dot represents a school record. <strong style="color:var(--primary);">Color indicates poverty level</strong> (red = high poverty).
+        A <strong style="color:var(--accent-red);">downward-sloping trend line</strong> confirms that better infrastructure
+        correlates with lower dropout rates. The correlation heatmap uses <strong>Pearson correlation coefficients</strong>
+        ranging from -1 (strong negative) to +1 (strong positive).
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scatter Plots Row -->
+<div class="chart-grid chart-grid-3 fade-in-up-2">
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-moisture" style="color:var(--primary);"></i> Toilet Availability</span>
+      <span class="chart-card-badge">vs Dropout</span>
+    </div>
+    <div class="chart-container" id="chart-scatter-toilet"></div>
+    <script type="application/json" id="chart-scatter-toilet-data">{{ chart_scatter_toilet|safe }}</script>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-lightning-charge-fill" style="color:var(--accent-yellow);"></i> Electricity Access</span>
+      <span class="chart-card-badge">vs Dropout</span>
+    </div>
+    <div class="chart-container" id="chart-scatter-elec"></div>
+    <script type="application/json" id="chart-scatter-elec-data">{{ chart_scatter_elec|safe }}</script>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-droplet-fill" style="color:#06b6d4;"></i> Drinking Water</span>
+      <span class="chart-card-badge">vs Dropout</span>
+    </div>
+    <div class="chart-container" id="chart-scatter-water"></div>
+    <script type="application/json" id="chart-scatter-water-data">{{ chart_scatter_water|safe }}</script>
+  </div>
+
+</div>
+
+<!-- Infra Bar Chart -->
+<div class="chart-card mb-24 fade-in-up-3">
+  <div class="chart-card-header">
+    <span class="chart-card-title"><i class="bi bi-building-fill" style="color:var(--secondary);"></i> Infrastructure Levels vs Dropout Rate by State</span>
+    <span class="chart-card-badge">Top 15 States</span>
+  </div>
+  <div class="chart-container-lg" id="chart-infra-bar"></div>
+  <script type="application/json" id="chart-infra-bar-data">{{ chart_infra_bar|safe }}</script>
+</div>
+
+<!-- Correlation Heatmap -->
+<div class="chart-card fade-in-up-3">
+  <div class="chart-card-header">
+    <span class="chart-card-title"><i class="bi bi-grid-3x3-gap-fill" style="color:var(--accent-red);"></i> Full Correlation Matrix</span>
+    <span class="chart-card-badge">Pearson Coefficients</span>
+  </div>
+  <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+    Values close to <strong style="color:var(--accent-red);">-1</strong> indicate strong negative correlation (e.g., more toilets → fewer dropouts).
+    Values close to <strong style="color:#3b82f6;">+1</strong> indicate strong positive correlation (e.g., higher poverty → more dropouts).
+  </p>
+  <div style="height:480px;" id="chart-corr-heatmap"></div>
+  <script type="application/json" id="chart-corr-heatmap-data">{{ chart_corr_heatmap|safe }}</script>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  renderPlotly('chart-scatter-toilet', 'chart-scatter-toilet-data');
+  renderPlotly('chart-scatter-elec', 'chart-scatter-elec-data');
+  renderPlotly('chart-scatter-water', 'chart-scatter-water-data');
+  renderPlotly('chart-infra-bar', 'chart-infra-bar-data');
+  renderPlotly('chart-corr-heatmap', 'chart-corr-heatmap-data');
+</script>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Trends – School Dropout Analysis{% endblock %}
+{% block page_title %}📈 Year-wise Trends{% endblock %}
+
+{% block content %}
+
+<div class="page-header fade-in-up">
+  <h1>Year-wise Dropout Trends (2015–2023)</h1>
+  <p>Track how dropout rates evolved over time by state, education level, and urbanization</p>
+</div>
+
+<!-- Filter Bar -->
+<form method="GET" class="filter-bar fade-in-up-1">
+  <div>
+    <label for="state-select">State Filter</label>
+    <select id="state-select" name="state" class="filter-select">
+      <option value="">All India</option>
+      {% for s in states %}
+        <option value="{{ s }}" {% if s == selected_state %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="level-select">Education Level</label>
+    <select id="level-select" name="level" class="filter-select">
+      <option value="">All Levels</option>
+      {% for l in levels %}
+        <option value="{{ l }}" {% if l == selected_level %}selected{% endif %}>{{ l }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn-filter"><i class="bi bi-funnel-fill"></i> Apply</button>
+  <a href="{% url 'trends' %}" style="font-size:12px; color:var(--text-muted); align-self:center;">
+    <i class="bi bi-x-circle"></i> Clear
+  </a>
+</form>
+
+<!-- Main Trend Chart -->
+<div class="chart-card mb-24 fade-in-up-2">
+  <div class="chart-card-header">
+    <span class="chart-card-title">
+      <i class="bi bi-graph-up-arrow" style="color:var(--primary);"></i>
+      Dropout Trend
+      {% if selected_state %} — {{ selected_state }}{% endif %}
+      {% if selected_level %} ({{ selected_level }}){% endif %}
+    </span>
+    <span class="chart-card-badge">2015–2023</span>
+  </div>
+  <div class="chart-container-lg" id="chart-year-trend"></div>
+  <script type="application/json" id="chart-year-trend-data">{{ chart_year_trend|safe }}</script>
+</div>
+
+<!-- Level & Urban/Rural Trends -->
+<div class="chart-grid chart-grid-2 fade-in-up-3">
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-layers-fill" style="color:var(--secondary);"></i> Trend by Education Level</span>
+      <span class="chart-card-badge">All India</span>
+    </div>
+    <div class="chart-container" id="chart-level-trend"></div>
+    <script type="application/json" id="chart-level-trend-data">{{ chart_level_trend|safe }}</script>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <span class="chart-card-title"><i class="bi bi-houses-fill" style="color:var(--accent-yellow);"></i> Urban vs Rural Trend</span>
+      <span class="chart-card-badge">Comparison</span>
+    </div>
+    <div class="chart-container" id="chart-urban-rural-trend"></div>
+    <script type="application/json" id="chart-urban-rural-trend-data">{{ chart_urban_rural_trend|safe }}</script>
+  </div>
+
+</div>
+
+<!-- Data Table -->
+<div class="data-table-wrap fade-in-up-3" style="margin-top:24px;">
+  <div class="data-table-header">
+    <i class="bi bi-table" style="color:var(--primary);"></i>
+    <h3>Year-wise Data Table
+      {% if selected_state %} — {{ selected_state }}{% endif %}
+    </h3>
+  </div>
+  <table class="styled-table">
+    <thead>
+      <tr>
+        <th>Year</th>
+        <th>Total Dropout %</th>
+        <th>Boys %</th>
+        <th>Girls %</th>
+        <th>Avg Enrollment</th>
+        <th>Trend</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in trend_table %}
+      <tr>
+        <td><strong style="color:var(--primary);">{{ row.year }}</strong></td>
+        <td style="font-weight:600; color:
+          {% if row.avg_dropout > 20 %}var(--accent-red)
+          {% elif row.avg_dropout > 12 %}var(--accent-yellow)
+          {% else %}var(--accent-green){% endif %};">
+          {{ row.avg_dropout }}%
+        </td>
+        <td style="color:#3b82f6;">{{ row.avg_boys }}%</td>
+        <td style="color:var(--accent-pink);">{{ row.avg_girls }}%</td>
+        <td>{{ row.avg_enrollment|floatformat:0 }}</td>
+        <td>
+          {% if forloop.first %}
+            <span style="color:var(--text-muted);">Baseline</span>
+          {% else %}
+            {% with prev=trend_table|slice:":forloop.counter0"|last %}
+              {% if row.avg_dropout < prev.avg_dropout %}
+                <span style="color:var(--accent-green);"><i class="bi bi-arrow-down-circle-fill"></i> Improving</span>
+              {% else %}
+                <span style="color:var(--accent-red);"><i class="bi bi-arrow-up-circle-fill"></i> Rising</span>
+              {% endif %}
+            {% endwith %}
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">No data for filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  renderPlotly('chart-year-trend', 'chart-year-trend-data');
+  renderPlotly('chart-level-trend', 'chart-level-trend-data');
+  renderPlotly('chart-urban-rural-trend', 'chart-urban-rural-trend-data');
+</script>
+{% endblock %}
